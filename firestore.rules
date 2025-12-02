@@ -1,0 +1,23 @@
+rules_version='2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow users to read/write their own user document
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth == null; // Allow during signup
+    }
+    
+    // Allow public read access to restaurant data (adjust as needed)
+    match /restaurants/{restaurantId} {
+      allow read: if true;
+      allow write: if request.auth != null && 
+        resource.data.ownerId == request.auth.uid;
+    }
+    
+    // Fallback rule (keep your existing temporary rule)
+    match /{document=**} {
+      allow read, write: if request.time < timestamp.date(2025, 11, 8);
+    }
+  }
+}
